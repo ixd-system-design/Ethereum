@@ -17,7 +17,7 @@ app.get("/api/datetime", (req, res) => {
 app.get("/api/ethereum", async (req, res) => { 
 
     const d = new Date()
-    d.setMonth(d.getMonth() - 2)	
+    d.setMonth(d.getMonth() - 1)	
 
 
         let url = new URL('https://rest.coinapi.io/v1/exchangerate/ETH/CAD/history')
