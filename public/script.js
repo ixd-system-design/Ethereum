@@ -1,68 +1,71 @@
+
+import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
+
 // fetch the datetime from API endpoint on NodeJS and populate the content div
-const getData = async () =>{
-    console.log('Hello from script.js')
-    const response = await fetch('/api/ethereum')
-    const data = await response.json()
+const getData = async () => {
+  console.log('Hello from script.js')
+  const response = await fetch('/api/ethereum')
+  const data = await response.json()
 
-    const transformedData =  data.map(entry => ({
-        date: new Date(entry.time_period_start),
-        price: entry.rate_close
-      }));
-
-
-      createChart(transformedData)
+  const transformedData = data.map(entry => ({
+    date: new Date(entry.time_period_start),
+    price: entry.rate_close
+  }));
 
 
-    console.log(transformedData)
-    // document.querySelector('#content').innerHTML = data.datetime
+  createChart(transformedData)
+
+
+  console.log(transformedData)
+  // document.querySelector('#content').innerHTML = data.datetime
 }
 
 getData()
 
 
-const createChart = (transformedData) =>{
+const createChart = (transformedData) => {
 
-    //
-    const svg = d3.select("svg");
-    
-      // Define chart dimensions
-      const width = 800;
-      const height = 600;
-      const margin = { top: 50, right: 50, bottom: 50, left: 50 };
+  //
+  const svg = d3.select("svg");
 
-      // Create a group for the chart elements
-      const chartGroup = svg.append("g")
-        .attr("transform", `translate(${margin.left}, ${margin.top})`);
+  // Define chart dimensions
+  const width = 800;
+  const height = 600;
+  const margin = { top: 50, right: 50, bottom: 50, left: 50 };
 
-      // Create scales
-      const xScale = d3.scaleUtc()
-        .domain(d3.extent(transformedData, d => d.date))
-        .range([0, width - margin.left - margin.right]);
+  // Create a group for the chart elements
+  const chartGroup = svg.append("g")
+    .attr("transform", `translate(${margin.left}, ${margin.top})`);
 
-      const yScale = d3.scaleLinear()
-        .domain([0, d3.max(transformedData, d => d.price)])
-        .range([height - margin.bottom - margin.top, 0]);
+  // Create scales
+  const xScale = d3.scaleUtc()
+    .domain(d3.extent(transformedData, d => d.date))
+    .range([0, width - margin.left - margin.right]);
 
-      // Create a line generator
-      const line = d3.line()
-        .x(d => xScale(d.date))
-        .y(d => yScale(d.price));
+  const yScale = d3.scaleLinear()
+    .domain([0, d3.max(transformedData, d => d.price)])
+    .range([height - margin.bottom - margin.top, 0]);
 
-      // Draw the line
-      chartGroup.append("path")
-        .datum(transformedData)
-        .attr("class", "line")
-        .attr("d", line);
+  // Create a line generator
+  const line = d3.line()
+    .x(d => xScale(d.date))
+    .y(d => yScale(d.price));
 
-      // Add axes
-      chartGroup.append("g")
-        .attr("class", "x-axis")
-        .attr("transform", `translate(0, ${height - margin.bottom - margin.top})`)
-        .call(d3.axisBottom(xScale));
+  // Draw the line
+  chartGroup.append("path")
+    .datum(transformedData)
+    .attr("class", "line")
+    .attr("d", line);
 
-      chartGroup.append("g")
-        .attr("class", "y-axis")
-        .call(d3.axisLeft(yScale));
+  // Add axes
+  chartGroup.append("g")
+    .attr("class", "x-axis")
+    .attr("transform", `translate(0, ${height - margin.bottom - margin.top})`)
+    .call(d3.axisBottom(xScale));
+
+  chartGroup.append("g")
+    .attr("class", "y-axis")
+    .call(d3.axisLeft(yScale));
 
 
 
