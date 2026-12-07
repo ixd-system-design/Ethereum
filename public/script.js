@@ -1,26 +1,28 @@
 
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
-// fetch the datetime from API endpoint on NodeJS and populate the content div
 const getData = async () => {
-  console.log('Hello from script.js')
-  const response = await fetch('/api/ethereum')
-  const data = await response.json()
+  try {
+    const response = await fetch('/api/ethereum');
+    if (!response.ok) {
+      throw new Error(`Price history request failed with HTTP ${response.status}.`);
+    }
 
-  const transformedData = data.map(entry => ({
-    date: new Date(entry.time_period_start),
-    price: entry.rate_close
-  }));
+    const data = await response.json();
+    if (!Array.isArray(data) || data.length === 0) {
+      throw new Error('Price history response contains no price data.');
+    }
 
-
-  createChart(transformedData)
-
-
-  console.log(transformedData)
-  // document.querySelector('#content').innerHTML = data.datetime
-}
-
-getData()
+    const transformedData = data.map(entry => ({
+      date: new Date(entry.time_period_start),
+      price: entry.rate_close
+    }));
+    createChart(transformedData);
+  } catch (error) {
+    document.querySelector('#content').textContent = 'Ethereum price data is unavailable. Please try again later.';
+    console.error('Unable to load Ethereum price history:', error);
+  }
+};
 
 
 const createChart = (transformedData) => {
@@ -70,3 +72,5 @@ const createChart = (transformedData) => {
 
 
 }
+
+getData();
